@@ -4,7 +4,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine.UIElements;
 
-[RequireComponent(typeof(UIDocument))]
+[RequireComponent(typeof(PanelRenderer))]
 public class PlayerVisual : Billboard
 {
     #region EDITOR PROPERTIES
@@ -16,7 +16,9 @@ public class PlayerVisual : Billboard
     #region INTERNAL PROPERTIES
     PlayableCharacter PlayableCharacter => _gameManager.PlayableCharacter;
 
-    UIDocument _uiDocument;
+    PanelRenderer _panelRenderer;
+    int _uiVersion = -1;
+    bool _isShownByTutorial = true;
     Button _playerButton;
 
     // Dependency Injection
@@ -28,19 +30,14 @@ public class PlayerVisual : Billboard
     #region LIFE CYCLLE
     void Awake()
     {
-        // Try to get the UIDocument component from the same GameObject
-        _uiDocument = GetComponent<UIDocument>();
-        var root = _uiDocument.rootVisualElement;
+        // PanelRenderer only gives access to its root element through this callback
+        _panelRenderer = GetComponent<PanelRenderer>();
+        _panelRenderer.RegisterUIReloadCallback(OnUIReload);
+    }
 
-        _playerButton = root.Q<Button>(name: "PlayerButton");
-        if (_playerButton == null)
-        {
-            Debug.LogWarning("PlayerButtonVisual: No Button with name 'PlayerButton' was found in the UIDocument.");
-            return;
-        }
-
-        _playerButton.visible = false;
-        _playerButton.RegisterCallback<ClickEvent>(OnPlayerButtonClick);
+    void OnDestroy()
+    {
+        _panelRenderer.UnregisterUIReloadCallback(OnUIReload);
     }
 
     protected override void Start()
@@ -68,8 +65,16 @@ public class PlayerVisual : Billboard
     #endregion
 
     #region PRIVATE METHODS
+    void ApplyTutorialVisibility()
+    {
+        if (_playerButton != null)
+            _playerButton.style.display = _isShownByTutorial ? DisplayStyle.Flex : DisplayStyle.None;
+    }
+
     void LocateOverPlayer()
     {
+        if (_playerButton == null) return;
+
         if (!_gameManager.IsInAerialState || PlayableCharacter == null)
         {
             _playerButton.visible = false;
@@ -85,6 +90,27 @@ public class PlayerVisual : Billboard
     #endregion
 
     #region CALLBACK METHODS
+
+    void OnUIReload(PanelRenderer panelRenderer, VisualElement root, int version)
+    {
+        if (version == _uiVersion) return;
+        _uiVersion = version;
+
+        _playerButton = root.Q<Button>(name: "PlayerButton");
+        if (_playerButton == null)
+        {
+            Debug.LogWarning("PlayerButtonVisual: No Button with name 'PlayerButton' was found in the UI.");
+            return;
+        }
+
+        _playerButton.visible = false;
+        _playerButton.RegisterCallback<ClickEvent>(OnPlayerButtonClick);
+
+        // The UI may load after the game state and tutorial events have been raised
+        ApplyTutorialVisibility();
+        if (_gameManager != null)
+            LocateOverPlayer();
+    }
 
     void OnGameStateChanged()
     {
@@ -110,7 +136,8 @@ public class PlayerVisual : Billboard
 
     void OnShowPlayerFollowerTutorialEvent(bool isShown)
     {
-        _playerButton.style.display = isShown ? DisplayStyle.Flex : DisplayStyle.None;
+        _isShownByTutorial = isShown;
+        ApplyTutorialVisibility();
     }
 
     void OnTutorialCompleted()

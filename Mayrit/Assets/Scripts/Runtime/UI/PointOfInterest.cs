@@ -1,10 +1,9 @@
 using System;
 using System.Collections.Generic;
-using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.UIElements;
 
-[RequireComponent(typeof(UIDocument))]
+[RequireComponent(typeof(PanelRenderer))]
 public class PointOfInterest : Billboard
 {
     #region EDITOR PROPERTIES
@@ -26,7 +25,8 @@ public class PointOfInterest : Billboard
     float OriginalHeight => _originalPosition.y;
     float CameraDistance => Vector3.Distance(_originalPosition, _mainCamera.transform.position);
 
-    UIDocument _uiDocument;
+    PanelRenderer _panelRenderer;
+    int _uiVersion = -1;
     Label _nameLabel;
     Button _nameButton;
     Vector3 _originalPosition;
@@ -51,14 +51,20 @@ public class PointOfInterest : Billboard
 
         if (_orbitalStateSetting.Target == null)
             _orbitalStateSetting.Target = transform;
-
-        if (!SetupElements()) return;
     }
 
     void Awake()
     {
-        _uiDocument = GetComponent<UIDocument>();
+        _panelRenderer = GetComponent<PanelRenderer>();
         _originalPosition = transform.position;
+
+        // PanelRenderer only gives access to its root element through this callback
+        _panelRenderer.RegisterUIReloadCallback(OnUIReload);
+    }
+
+    void OnDestroy()
+    {
+        _panelRenderer.UnregisterUIReloadCallback(OnUIReload);
     }
 
     protected override void Start()
@@ -95,8 +101,6 @@ public class PointOfInterest : Billboard
 
     void OnDisable()
     {
-        _nameButton?.UnregisterCallback<ClickEvent>(OnClicked);
-
         if (_gameManager != null)
         {
             _gameManager.StateChangedEvent -= OnGameStateChanged;
@@ -112,22 +116,21 @@ public class PointOfInterest : Billboard
     #endregion
 
     #region PRIVATE METHODS
-    bool SetupElements()
+    bool SetupElements(VisualElement root)
     {
-        var root = _uiDocument.rootVisualElement;
         _nameButton?.UnregisterCallback<ClickEvent>(OnClicked);
         _nameLabel = root.Q<Label>("Name");
         _nameButton = root.Q<Button>("NameButton");
 
         if (_nameLabel == null)
         {
-            Debug.LogWarning("[PointOfInterest] No Label with name 'Name' was found in the UIDocument.", this);
+            Debug.LogWarning("[PointOfInterest] No Label with name 'Name' was found in the UI.", this);
             return false;
         }
 
         if (_nameButton == null)
         {
-            Debug.LogWarning("[PointOfInterest] No Button with name 'NameButton' was found in the UIDocument.", this);
+            Debug.LogWarning("[PointOfInterest] No Button with name 'NameButton' was found in the UI.", this);
             return false;
         }
 
@@ -141,7 +144,7 @@ public class PointOfInterest : Billboard
     #region PUBLIC METHODS
     public bool IsShown
     {
-        get => _uiDocument.enabled;
+        get => _panelRenderer.enabled;
         set
         {
             if (_gameManager == null) return;
@@ -152,20 +155,25 @@ public class PointOfInterest : Billboard
                 && _gameManager.IsInAerialState
                 && _shownDueToTutorial;
 
-            if (_uiDocument.enabled == resolvedValue) return;
+            if (_panelRenderer.enabled == resolvedValue) return;
 
-            _uiDocument.enabled = resolvedValue;
+            _panelRenderer.enabled = resolvedValue;
 
             if (resolvedValue)
-            {
                 base.Update();
-                SetupElements();
-            }
         }
     }
     #endregion
 
     #region CALLBACK METHODS
+
+    void OnUIReload(PanelRenderer panelRenderer, VisualElement root, int version)
+    {
+        if (version == _uiVersion) return;
+        _uiVersion = version;
+
+        SetupElements(root);
+    }
 
     void OnClicked(ClickEvent evt)
     {
