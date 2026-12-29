@@ -52,7 +52,7 @@ public class MilestoneSetting : MonoBehaviour
             tracker.SetChildrenActiveGivenIndex(_milestonePreviewIdx);
         }
 
-        EnvironmentManager environmentManager = FindFirstObjectByType<EnvironmentManager>();
+        EnvironmentManager environmentManager = FindAnyObjectByType<EnvironmentManager>();
 
         if (environmentManager != null)
             environmentManager.SetCurrentTime(_milestonePreviewIdx);

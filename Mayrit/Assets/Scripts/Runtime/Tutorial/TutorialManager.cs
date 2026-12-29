@@ -49,7 +49,7 @@ public class TutorialManager : ABehaviourEntity<StackFiniteStateMachine<Tutorial
     {
         ServiceLocator.Instance.Register(this);
 
-        _uiSystem = FindFirstObjectByType<UISystem>();
+        _uiSystem = FindAnyObjectByType<UISystem>();
 
         if (_uiSystem == null)
             Debug.LogWarning("TutorialManager: UISystem not found in the scene. Please ensure that a UISystem is present.");

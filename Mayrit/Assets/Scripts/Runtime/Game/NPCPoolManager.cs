@@ -31,7 +31,7 @@ public class NPCPoolManager : MonoBehaviour
     #endregion
 
     #region INTERNAL PROPERTIES
-    public ObjectPool<Villager> _villagerPool;
+    ObjectPool<Villager> _villagerPool;
 
     Collider[] _overlapResults; // Cached buffer for OverlapSphereNonAlloc
     Dictionary<Collider, Villager> _colliderToVillager; // Cache to avoid GetComponent calls on colliders returned by physics queries
