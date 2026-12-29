@@ -26,8 +26,8 @@ public class LoadingScreen_UIState : AUIState
     #endregion
 
     #region CONSTRUCTOR
-    public LoadingScreen_UIState(UISystem uiSystem, UIDocument uiDocument, float fadeInDuration, float fadeOutDuration, ContextualPanelComponent contextualPanelComponent)
-    : base(uiSystem, "LoadingScreen", uiDocument, fadeInDuration, fadeOutDuration)
+    public LoadingScreen_UIState(UISystem uiSystem, float fadeInDuration, float fadeOutDuration, ContextualPanelComponent contextualPanelComponent)
+    : base(uiSystem, "LoadingScreen", fadeInDuration, fadeOutDuration)
     {
         _contextualPanelComponent = contextualPanelComponent;
     }

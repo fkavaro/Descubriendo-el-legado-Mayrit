@@ -4,7 +4,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine.UIElements;
 
-[RequireComponent(typeof(UIDocument))]
+[RequireComponent(typeof(PanelRenderer))]
 public class UISystem : ABehaviourEntity<StackFiniteStateMachine<AUIState>>
 {
     #region PROPERTY HELPERS
@@ -26,8 +26,9 @@ public class UISystem : ABehaviourEntity<StackFiniteStateMachine<AUIState>>
     public bool IsInCreditsScreenState => _sfsm.IsCurrentState(_creditsScreenState);
     public CreditsScreen_UIState CreditsScreenState => _creditsScreenState;
 
-    public UIDocument UIDocument => _uiDocument;
-    public bool IsCursorOverUI => BehaviourSystem.CurrentState.IsCursorOverUI();
+    public VisualElement Root => _root;
+    public bool IsUIReady => _root != null;
+    public bool IsCursorOverUI => BehaviourSystem.CurrentState?.IsCursorOverUI() ?? false;
     public Vector2 PlayerFollowerScreenMargin => _playerFollowerScreenMargin;
     public Vector2 PlayerFollowerPositionOffset => _playerFollowerPositionOffset;
     #endregion
@@ -43,7 +44,9 @@ public class UISystem : ABehaviourEntity<StackFiniteStateMachine<AUIState>>
     #endregion
 
     #region INTERNAL PROPERTIES
-    UIDocument _uiDocument;
+    PanelRenderer _panelRenderer;
+    VisualElement _root;
+    event Action UIReadyEvent;
     ContextualPanelComponent _contextualPanelComponent;
 
     // Events
@@ -71,30 +74,17 @@ public class UISystem : ABehaviourEntity<StackFiniteStateMachine<AUIState>>
     {
         _sfsm = new(this);
 
-        _uiDocument = GetComponent<UIDocument>();
+        _contextualPanelComponent = new(this, _fadeInDuration, _fadeOutDuration);
 
-        _contextualPanelComponent = new(this, _uiDocument, _fadeInDuration, _fadeOutDuration);
-        _contextualPanelComponent.AwakeState();
-
-        // States initialization
-        _mainMenuState = new(this, _uiDocument, _fadeInDuration, _fadeOutDuration);
-        _aerialHUDState = new(this, _uiDocument, _fadeInDuration * 5f, _fadeOutDuration);
-        _playerHUDState = new(this, _uiDocument, _fadeInDuration, _fadeOutDuration);
-        _pauseState = new(this, _uiDocument, _fadeInDuration, _fadeOutDuration);
-        _informationDisplayState = new(this, _uiDocument, _fadeInDuration, _fadeOutDuration, _contextualPanelComponent);
-        _settingsMenuState = new(this, _uiDocument, 0f, 0f);
-        _loadingScreenState = new(this, _uiDocument, _fadeInDuration, _fadeOutDuration, _contextualPanelComponent);
-        _creditsScreenState = new(this, _uiDocument, 0f, 0f);
-
-        // State AwakeState calls
-        _mainMenuState.AwakeState();
-        _aerialHUDState.AwakeState();
-        _playerHUDState.AwakeState();
-        _pauseState.AwakeState();
-        _informationDisplayState.AwakeState();
-        _settingsMenuState.AwakeState();
-        _loadingScreenState.AwakeState();
-        _creditsScreenState.AwakeState();
+        // States initialization (their visual elements are bound in BindStates, once the UI is loaded)
+        _mainMenuState = new(this, _fadeInDuration, _fadeOutDuration);
+        _aerialHUDState = new(this, _fadeInDuration * 5f, _fadeOutDuration);
+        _playerHUDState = new(this, _fadeInDuration, _fadeOutDuration);
+        _pauseState = new(this, _fadeInDuration, _fadeOutDuration);
+        _informationDisplayState = new(this, _fadeInDuration, _fadeOutDuration, _contextualPanelComponent);
+        _settingsMenuState = new(this, 0f, 0f);
+        _loadingScreenState = new(this, _fadeInDuration, _fadeOutDuration, _contextualPanelComponent);
+        _creditsScreenState = new(this, 0f, 0f);
 
         _sfsm.SwitchedStateEvent += OnSwitchedState;
         _sfsm.SetInitialState(_mainMenuState);
@@ -109,6 +99,15 @@ public class UISystem : ABehaviourEntity<StackFiniteStateMachine<AUIState>>
         base.Awake();
 
         ServiceLocator.Instance.Register(this);
+
+        // PanelRenderer only gives access to its root element through this callback
+        _panelRenderer = GetComponent<PanelRenderer>();
+        _panelRenderer.RegisterUIReloadCallback(OnUIReload);
+    }
+
+    void OnDestroy()
+    {
+        _panelRenderer?.UnregisterUIReloadCallback(OnUIReload);
     }
 
     protected override void Start()
@@ -152,6 +151,44 @@ public class UISystem : ABehaviourEntity<StackFiniteStateMachine<AUIState>>
     #endregion
 
     #region PUBLIC METHODS
+    /// <summary>
+    /// Runs the callback as soon as the UI is loaded (immediately if it already is).
+    /// </summary>
+    public void WhenUIReady(Action callback)
+    {
+        if (IsUIReady)
+            callback();
+        else
+            UIReadyEvent += callback;
+    }
+    #endregion
+
+    #region UI LOADING
+    void OnUIReload(PanelRenderer panelRenderer, VisualElement root, int version)
+    {
+        // The states are bound only once, to avoid registering their callbacks twice
+        if (IsUIReady)
+            return;
+
+        _root = root;
+        BindStates();
+
+        UIReadyEvent?.Invoke();
+        UIReadyEvent = null;
+    }
+
+    void BindStates()
+    {
+        _contextualPanelComponent.AwakeState();
+        _mainMenuState.AwakeState();
+        _aerialHUDState.AwakeState();
+        _playerHUDState.AwakeState();
+        _pauseState.AwakeState();
+        _informationDisplayState.AwakeState();
+        _settingsMenuState.AwakeState();
+        _loadingScreenState.AwakeState();
+        _creditsScreenState.AwakeState();
+    }
     #endregion
 
     #region CALLBACK METHODS

@@ -26,8 +26,8 @@ public class SettingsMenu_UIState : AUIState
     #endregion
 
     #region CONSTRUCTOR
-    public SettingsMenu_UIState(UISystem uiSystem, UIDocument uiDocument, float fadeInDuration, float fadeOutDuration)
-    : base(uiSystem, "SettingsMenu", uiDocument, fadeInDuration, fadeOutDuration) { }
+    public SettingsMenu_UIState(UISystem uiSystem, float fadeInDuration, float fadeOutDuration)
+    : base(uiSystem, "SettingsMenu", fadeInDuration, fadeOutDuration) { }
     #endregion
 
     #region OVERRIDDEN METHODS

@@ -29,8 +29,8 @@ public class PlayerHUD_UIState : AHUDState
     #endregion
 
     #region CONSTRUCTOR
-    public PlayerHUD_UIState(UISystem uiSystem, UIDocument uiDocument, float fadeInDuration, float fadeOutDuration)
-    : base(uiSystem, "PlayerHUD", uiDocument, fadeInDuration, fadeOutDuration) { }
+    public PlayerHUD_UIState(UISystem uiSystem, float fadeInDuration, float fadeOutDuration)
+    : base(uiSystem, "PlayerHUD", fadeInDuration, fadeOutDuration) { }
     #endregion
 
     #region UI STATE INHERITED METHODS

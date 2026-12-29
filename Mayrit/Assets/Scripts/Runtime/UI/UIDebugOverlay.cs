@@ -60,7 +60,7 @@ public class UIDebugOverlay : MonoBehaviour
         _playableCharacter = ServiceLocator.Instance.Get<PlayableCharacter>();
 
         // Display states of various managers
-        if (_uiSystem != null && _uiSystem.BehaviourSystem != null)
+        if (_uiSystem != null && _uiSystem.BehaviourSystem?.CurrentState != null)
             GUILayout.Label($"UISystem state: {_uiSystem.BehaviourSystem.CurrentState.StateName}");
         else
             GUILayout.Label("UISystem: <null>");

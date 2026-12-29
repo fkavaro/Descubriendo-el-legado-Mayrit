@@ -5,23 +5,23 @@ using UnityEngine.UIElements;
 public class ClickButtonConditionSO : ATutorialStepConditionSO
 {
     [SerializeField] string _buttonName;
-    UIDocument _uiDocument;
+    VisualElement _root;
     Button _button;
 
-    public override void SetUIDocument(UIDocument uiDocument)
+    public override void SetUIRoot(VisualElement root)
     {
-        _uiDocument = uiDocument;
+        _root = root;
     }
 
     public override void BeginListening()
     {
-        if (_uiDocument == null)
+        if (_root == null)
         {
-            Debug.LogWarning("ClickButtonConditionSO has no UIDocument assigned.");
+            Debug.LogWarning("ClickButtonConditionSO has no UI root assigned.");
             return;
         }
 
-        _button = _uiDocument.rootVisualElement.Q<Button>(_buttonName);
+        _button = _root.Q<Button>(_buttonName);
         if (_button == null)
         {
             Debug.LogWarning($"Button '{_buttonName}' not found for tutorial condition.");

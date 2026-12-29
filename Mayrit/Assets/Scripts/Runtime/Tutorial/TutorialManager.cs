@@ -23,6 +23,7 @@ public class TutorialManager : ABehaviourEntity<StackFiniteStateMachine<Tutorial
     StackFiniteStateMachine<TutorialState> _fsm;
     ScenesController _scenesController;
     UISystem _uiSystem;
+    readonly List<TutorialState> _tutorialStates = new();
     #endregion
 
     #region INHERITED
@@ -34,7 +35,7 @@ public class TutorialManager : ABehaviourEntity<StackFiniteStateMachine<Tutorial
         {
             TutorialState newState = new(_uiSystem, data, _fsm);
             _fsm.AddStateToSequence(newState);
-            newState.AwakeState();
+            _tutorialStates.Add(newState);
         }
 
         _fsm.SwitchedStateEvent += OnSwitchedState;
@@ -55,6 +56,9 @@ public class TutorialManager : ABehaviourEntity<StackFiniteStateMachine<Tutorial
             Debug.LogWarning("TutorialManager: UISystem not found in the scene. Please ensure that a UISystem is present.");
 
         base.Awake();
+
+        // Tutorial states bind to UI elements, so they have to wait until the UI is loaded
+        _uiSystem.WhenUIReady(AwakeTutorialStates);
     }
 
     protected override void Start()
@@ -72,6 +76,12 @@ public class TutorialManager : ABehaviourEntity<StackFiniteStateMachine<Tutorial
         ServiceLocator.Instance.Unregister(this);
     }
     #endregion
+
+    void AwakeTutorialStates()
+    {
+        foreach (TutorialState state in _tutorialStates)
+            state.AwakeState();
+    }
 
     #region CALLBACK METHODS
     void OnSwitchedState()

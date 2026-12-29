@@ -20,8 +20,8 @@ public class PauseMenu_UIState : AUIState
     #endregion
 
     #region CONSTRUCTOR
-    public PauseMenu_UIState(UISystem uiSystem, UIDocument uiDocument, float fadeInDuration, float fadeOutDuration)
-    : base(uiSystem, "PauseMenu", uiDocument, fadeInDuration, fadeOutDuration) { }
+    public PauseMenu_UIState(UISystem uiSystem, float fadeInDuration, float fadeOutDuration)
+    : base(uiSystem, "PauseMenu", fadeInDuration, fadeOutDuration) { }
     #endregion
 
     #region INHERITED METHODS

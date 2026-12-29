@@ -25,8 +25,8 @@ public class MainMenu_UIState : AUIState
     #endregion
 
     #region CONSTRUCTOR
-    public MainMenu_UIState(UISystem uiSystem, UIDocument uiDocument, float fadeInDuration, float fadeOutDuration)
-    : base(uiSystem, "MainMenu", uiDocument, fadeInDuration, fadeOutDuration) { }
+    public MainMenu_UIState(UISystem uiSystem, float fadeInDuration, float fadeOutDuration)
+    : base(uiSystem, "MainMenu", fadeInDuration, fadeOutDuration) { }
     #endregion
 
     #region INHERITED METHODS
@@ -50,7 +50,7 @@ public class MainMenu_UIState : AUIState
 
     public override void StartState()
     {
-        _screen ??= GetByName<VisualElement>(_stateName, _UIDocument.rootVisualElement);
+        _screen ??= GetByName<VisualElement>(_stateName, UIRoot);
 
         CheckLoadButtonAvailability();
 

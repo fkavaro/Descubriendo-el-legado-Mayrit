@@ -7,7 +7,7 @@ using System.Collections;
 public abstract class AUIState : AState
 {
     #region PROPERTIES
-    readonly protected UIDocument _UIDocument;
+    protected VisualElement UIRoot => _uiSystem.Root;
     readonly protected float _fadeInDuration;
     readonly protected float _fadeOutDuration;
 
@@ -21,11 +21,10 @@ public abstract class AUIState : AState
     #endregion
 
     #region CONSTRUCTOR
-    protected AUIState(UISystem uiSystem, string name, UIDocument uiDocument, float fadeInDuration = 0f, float fadeOutDuration = 0f)
+    protected AUIState(UISystem uiSystem, string name, float fadeInDuration = 0f, float fadeOutDuration = 0f)
     : base(name)
     {
         _uiSystem = uiSystem;
-        _UIDocument = uiDocument;
         _fadeInDuration = fadeInDuration;
         _fadeOutDuration = fadeOutDuration;
     }
@@ -34,23 +33,17 @@ public abstract class AUIState : AState
     #region INHERITED METHODS
     public override void AwakeState()
     {
-        if (_UIDocument == null)
+        if (UIRoot == null)
         {
-            Debug.LogError($"{_stateName} UI State: UIDocument is null!");
+            Debug.LogError($"{_stateName} UI State: UI root is not loaded yet!");
             return;
         }
 
-        if (_UIDocument.rootVisualElement == null)
-        {
-            Debug.LogWarning($"{_stateName} UI State: UIDocument rootVisualElement is null!");
-            return;
-        }
-
-        _screen = GetByName<VisualElement>(_stateName, _UIDocument.rootVisualElement);
+        _screen = GetByName<VisualElement>(_stateName, UIRoot);
 
         if (_screen == null)
         {
-            Debug.LogError($"{_stateName} UI State: No VisualElement with name '{_stateName}' found in UIDocument.");
+            Debug.LogError($"{_stateName} UI State: No VisualElement with name '{_stateName}' found in the UI root.");
             return;
         }
 

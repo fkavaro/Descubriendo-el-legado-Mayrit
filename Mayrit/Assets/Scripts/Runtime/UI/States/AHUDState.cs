@@ -18,18 +18,18 @@ public abstract class AHUDState : AUIState
     #endregion
 
     #region CONSTRUCTOR
-    public AHUDState(UISystem uiSystem, string name, UIDocument uiDocument, float fadeInDuration, float fadeOutDuration)
-    : base(uiSystem, name, uiDocument, fadeInDuration, fadeOutDuration) { }
+    public AHUDState(UISystem uiSystem, string name, float fadeInDuration, float fadeOutDuration)
+    : base(uiSystem, name, fadeInDuration, fadeOutDuration) { }
     #endregion
 
     #region INHERITED METHODS
     protected override void ConfigureUIElementsOnAwake()
     {
         _controlsMappingRoot = GetByName<VisualElement>("ControlsMapping");
-        _hudScreen = GetByName<VisualElement>("HUD", _UIDocument.rootVisualElement);
+        _hudScreen = GetByName<VisualElement>("HUD", UIRoot);
         _compassVisualRoot = GetByName<VisualElement>("Compass", _hudScreen);
 
-        _compass = new(_uiSystem, _UIDocument, _compassVisualRoot);
+        _compass = new(_uiSystem, _compassVisualRoot);
         _compass.AwakeState();
         _hudScreen.style.display = DisplayStyle.None;
     }

@@ -19,8 +19,8 @@ public class InformationDisplay_UIState : AUIState
     #endregion
 
 
-    public InformationDisplay_UIState(UISystem uiSystem, UIDocument uiDocument, float fadeInDuration, float fadeOutDuration, ContextualPanelComponent contextualPanelComponent)
-    : base(uiSystem, "InformationDisplay", uiDocument, fadeInDuration, fadeOutDuration)
+    public InformationDisplay_UIState(UISystem uiSystem, float fadeInDuration, float fadeOutDuration, ContextualPanelComponent contextualPanelComponent)
+    : base(uiSystem, "InformationDisplay", fadeInDuration, fadeOutDuration)
     {
         _contextualPanelComponent = contextualPanelComponent;
     }

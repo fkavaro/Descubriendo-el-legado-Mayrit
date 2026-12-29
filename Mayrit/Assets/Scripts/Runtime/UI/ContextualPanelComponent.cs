@@ -38,8 +38,8 @@ public class ContextualPanelComponent : AUIState
     #endregion
 
     #region CONSTRUCTOR
-    public ContextualPanelComponent(UISystem uiSystem, UIDocument uiDocument, float fadeInDuration, float fadeOutDuration)
-    : base(uiSystem, "ContextualPanel", uiDocument, fadeInDuration, fadeOutDuration) { }
+    public ContextualPanelComponent(UISystem uiSystem, float fadeInDuration, float fadeOutDuration)
+    : base(uiSystem, "ContextualPanel", fadeInDuration, fadeOutDuration) { }
     #endregion
 
     #region INHERITED METHODS

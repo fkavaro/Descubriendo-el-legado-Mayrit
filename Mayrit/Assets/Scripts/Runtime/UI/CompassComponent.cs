@@ -20,8 +20,8 @@ public class CompassComponent : AUIState
     #endregion
 
     #region CONSTRUCTOR
-    public CompassComponent(UISystem uiSystem, UIDocument uIDocument, VisualElement root)
-    : base(uiSystem, "Compass", uIDocument)
+    public CompassComponent(UISystem uiSystem, VisualElement root)
+    : base(uiSystem, "Compass")
     {
         if (root == null)
         {

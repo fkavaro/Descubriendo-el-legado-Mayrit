@@ -13,12 +13,10 @@ public class TutorialState : AUIState
     bool _animationStarted;
 
     public TutorialState(UISystem uiSystem, TutorialStepSO tutorialStepData, AStateMachine<TutorialState> fsm)
-    : base(uiSystem, tutorialStepData.VisualElementName, uiSystem.UIDocument)
+    : base(uiSystem, tutorialStepData.VisualElementName)
     {
         _data = tutorialStepData;
         _completionCondition = _data.CompletionCondition;
-
-        _completionCondition.SetUIDocument(_UIDocument);
 
         if (_completionCondition is ContextualPanelShownConditionSO selectionCondition)
             selectionCondition.SetUISystem(uiSystem);
@@ -28,14 +26,15 @@ public class TutorialState : AUIState
 
     protected override void ConfigureUIElementsOnAwake()
     {
+        _completionCondition.SetUIRoot(UIRoot);
         foreach (UIElementsToHide elementName in _data.VisualElementsToHide)
         {
-            VisualElement elementToHide = GetByName<VisualElement>(elementName.ToString(), _UIDocument.rootVisualElement);
+            VisualElement elementToHide = GetByName<VisualElement>(elementName.ToString(), UIRoot);
 
             if (elementToHide != null)
                 _hiddenElements.Add(elementToHide);
             else
-                Debug.LogWarning($"[{StateName}] VisualElement '{elementName}' not found in the UIDocument.");
+                Debug.LogWarning($"[{StateName}] VisualElement '{elementName}' not found in the UI root.");
         }
     }
 

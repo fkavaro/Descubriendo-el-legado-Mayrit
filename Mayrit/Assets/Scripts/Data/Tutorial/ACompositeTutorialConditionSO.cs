@@ -7,13 +7,13 @@ public abstract class ACompositeTutorialConditionSO : ATutorialStepConditionSO
     [SerializeField] List<ATutorialStepConditionSO> _conditions = new();
 
     readonly List<ATutorialStepConditionSO> _runtimeConditions = new();
-    UIDocument _uiDocument;
+    VisualElement _root;
 
     protected IReadOnlyList<ATutorialStepConditionSO> RuntimeConditions => _runtimeConditions;
 
-    public override void SetUIDocument(UIDocument uiDocument)
+    public override void SetUIRoot(VisualElement root)
     {
-        _uiDocument = uiDocument;
+        _root = root;
     }
 
     public override void BeginListening()
@@ -26,7 +26,7 @@ public abstract class ACompositeTutorialConditionSO : ATutorialStepConditionSO
                 continue;
 
             ATutorialStepConditionSO runtimeCondition = Instantiate(conditionAsset);
-            runtimeCondition.SetUIDocument(_uiDocument);
+            runtimeCondition.SetUIRoot(_root);
             runtimeCondition.Completed += OnChildConditionCompleted;
             runtimeCondition.BeginListening();
 

@@ -29,8 +29,8 @@ public class AerialHUD_UIState : AHUDState
     #endregion
 
     #region CONSTRUCTOR
-    public AerialHUD_UIState(UISystem uiSystem, UIDocument uiDocument, float fadeInDuration, float fadeOutDuration)
-    : base(uiSystem, "AerialHUD", uiDocument, fadeInDuration, fadeOutDuration) { }
+    public AerialHUD_UIState(UISystem uiSystem, float fadeInDuration, float fadeOutDuration)
+    : base(uiSystem, "AerialHUD", fadeInDuration, fadeOutDuration) { }
     #endregion
 
     #region UI STATE INHERITED METHODS

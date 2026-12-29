@@ -58,6 +58,10 @@ public class ScenesController : MonoBehaviour
     private IEnumerator ChangeSceneRoutine(SceneTransitionPlan plan)
     {
         _isLoading = true;
+
+        // The UI loads after Awake/Start, and the transition needs the loading screen
+        yield return new WaitUntil(() => _uiSystem.IsUIReady);
+
         if (plan.Overlay)
         {
             // Black if loading main menu
