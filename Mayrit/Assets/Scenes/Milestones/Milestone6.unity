@@ -20,11 +20,11 @@ RenderSettings:
   m_FogDensity: 0.0002
   m_LinearFogStart: 0
   m_LinearFogEnd: 300
-  m_AmbientSkyColor: {r: 0.212, g: 0.227, b: 0.259, a: 1}
-  m_AmbientEquatorColor: {r: 0.114, g: 0.125, b: 0.133, a: 1}
-  m_AmbientGroundColor: {r: 0.047, g: 0.043, b: 0.035, a: 1}
+  m_AmbientSkyColor: {r: 0.78867924, g: 0.78867924, b: 0.78867924, a: 1}
+  m_AmbientEquatorColor: {r: 0.5698112, g: 0.5698112, b: 0.5698112, a: 1}
+  m_AmbientGroundColor: {r: 0.16226411, g: 0.16226411, b: 0.16226411, a: 1}
   m_AmbientIntensity: 1
-  m_AmbientMode: 0
+  m_AmbientMode: 1
   m_SubtractiveShadowColor: {r: 0.42, g: 0.478, b: 0.627, a: 1}
   m_SkyboxMaterial: {fileID: 10304, guid: 0000000000000000f000000000000000, type: 0}
   m_HaloStrength: 0.5
@@ -352653,7 +352653,7 @@ PrefabInstance:
       objectReference: {fileID: 1592294808}
     - target: {fileID: 1594008427302929976, guid: 17642575fc6e78a408f3cbe110095f86, type: 3}
       propertyPath: m_Intensity
-      value: 4.82139
+      value: 0.24106951
       objectReference: {fileID: 0}
     - target: {fileID: 1594243689674511781, guid: 17642575fc6e78a408f3cbe110095f86, type: 3}
       propertyPath: m_Mesh
